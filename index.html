@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e50914">
+    <title>Markham Metals OA Portal</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <img class="brand-logo" src="assets/markham-logo.png" alt="Markham Metals">
+          <div>
+            <strong>Internal OA</strong>
+            <span>Employee Portal</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboardView" type="button">
+            <span class="nav-icon" aria-hidden="true">⌂</span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="timeOffView" type="button">
+            <span class="nav-icon" aria-hidden="true">✓</span>
+            <span>Leave</span>
+          </button>
+          <button class="nav-item" data-view="onboardingView" type="button">
+            <span class="nav-icon" aria-hidden="true">＋</span>
+            <span>Onboarding</span>
+          </button>
+          <button class="nav-item" data-view="announcementsView" type="button">
+            <span class="nav-icon" aria-hidden="true">!</span>
+            <span>Policies</span>
+          </button>
+          <button class="nav-item" data-view="payrollView" type="button">
+            <span class="nav-icon" aria-hidden="true">$</span>
+            <span>Payroll</span>
+          </button>
+          <button class="nav-item" data-view="approvalsView" type="button">
+            <span class="nav-icon" aria-hidden="true">↗</span>
+            <span>Approvals</span>
+          </button>
+          <button class="nav-item" data-view="adminView" type="button">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span>Admin</span>
+          </button>
+        </nav>
+
+        <div class="user-card" id="signedInCard" hidden>
+          <span id="currentUserLabel"></span>
+          <button class="ghost-button" id="logoutButton" type="button">Log out</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="auth-panel" id="authPanel">
+          <div class="auth-hero">
+            <div class="auth-copy">
+              <img class="auth-logo" src="assets/markham-logo.png" alt="Markham Metals">
+              <p class="eyebrow">Private company access</p>
+              <h1>Markham Metals Enterprise OA Suite</h1>
+              <p>A professional internal platform for HR services, depot approvals, payroll support, policy acknowledgement, and future operations workflows.</p>
+            </div>
+          </div>
+
+          <div class="auth-grid">
+            <form class="panel auth-card" id="loginForm">
+              <div>
+                <p class="panel-kicker">Welcome back</p>
+                <h2>Sign in</h2>
+              </div>
+              <label>
+                Email
+                <input name="email" type="text" inputmode="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autocomplete="current-password" required>
+              </label>
+              <button class="primary-button" type="submit">Sign in</button>
+              <p class="form-message" id="loginMessage"></p>
+            </form>
+
+            <form class="panel auth-card" id="registerForm">
+              <div>
+                <p class="panel-kicker">New employee</p>
+                <h2>Request access</h2>
+              </div>
+              <label>
+                Full name
+                <input name="name" autocomplete="name" required>
+              </label>
+              <label>
+                Work email
+                <input name="email" type="text" inputmode="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autocomplete="new-password" minlength="6" required>
+              </label>
+              <button class="secondary-button" type="submit">Submit for approval</button>
+              <p class="form-message" id="registerMessage"></p>
+            </form>
+          </div>
+
+          <div class="platform-strip" aria-label="Supported platforms">
+            <span>Markham Metals</span>
+            <span>8 Locations</span>
+            <span>HR + Operations Ready</span>
+            <span>Web App</span>
+            <span>Installable PWA</span>
+            <span>iPhone Safari</span>
+            <span>Android Chrome</span>
+          </div>
+        </section>
+
+        <section class="workspace" id="workspace" hidden>
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">Enterprise OA suite</p>
+              <h1 id="viewTitle">Dashboard</h1>
+            </div>
+            <div class="topbar-actions">
+              <label class="global-search">
+                <span>Search</span>
+                <input type="search" placeholder="Search people, requests, policies">
+              </label>
+              <button class="icon-button" type="button" aria-label="Notifications">!</button>
+              <div class="status-pill" id="rolePill"></div>
+              <button class="small-button" id="changePasswordButton" type="button">Change password</button>
+              <button class="small-button" id="topLogoutButton" type="button">Log out</button>
+            </div>
+          </header>
+
+          <section class="view active-view" id="dashboardView">
+            <div class="workspace-hero">
+              <div>
+                <p class="panel-kicker">Markham Metals internal platform</p>
+                <h2>Enterprise Operations Workspace</h2>
+                <p>A secure OA hub for HR services, access governance, payroll support, depot approvals, and future operation workflows.</p>
+              </div>
+              <div class="hero-stat">
+                <strong>99.9%</strong>
+                <span>Designed for reliable daily use</span>
+              </div>
+            </div>
+
+            <div class="metric-grid">
+              <article class="metric-card">
+                <span>Pending Leave</span>
+                <strong id="metricPendingLeave">0</strong>
+                <p>Requests waiting for review</p>
+              </article>
+              <article class="metric-card">
+                <span>Access Requests</span>
+                <strong id="metricPendingUsers">0</strong>
+                <p>New users needing approval</p>
+              </article>
+              <article class="metric-card">
+                <span>Active OA Modules</span>
+                <strong>5</strong>
+                <p>Leave, onboarding, policies, payroll, approvals</p>
+              </article>
+              <article class="metric-card brand-metric">
+                <span>Company Network</span>
+                <strong>8</strong>
+                <p>Locations supporting recycling, bins, logistics, and depot teams</p>
+              </article>
+            </div>
+
+            <div class="enterprise-grid">
+              <article>
+                <span>01</span>
+                <strong>Access Governance</strong>
+                <p>Registration stays blocked until admin approval, with roles ready for HR, Admin, Operations, and Marketing.</p>
+              </article>
+              <article>
+                <span>02</span>
+                <strong>HR Service Desk</strong>
+                <p>Employees submit leave, onboarding, payroll questions, policy updates, and support requests from one place.</p>
+              </article>
+              <article>
+                <span>03</span>
+                <strong>Approval Routing</strong>
+                <p>Depot-based routing keeps manager decisions aligned with the company operating structure.</p>
+              </article>
+            </div>
+
+            <div class="layout-two dashboard-layout">
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="panel-kicker">Today</p>
+                    <h2>HR quick actions</h2>
+                  </div>
+                </div>
+                <div class="quick-actions">
+                  <button class="quick-action" data-jump="timeOffView" type="button">
+                    <strong>Submit leave</strong>
+                    <span>Vacation, sick leave, personal leave</span>
+                  </button>
+                  <button class="quick-action" data-jump="onboardingView" type="button">
+                    <strong>Start onboarding</strong>
+                    <span>Checklist and employee document intake</span>
+                  </button>
+                  <button class="quick-action" data-jump="payrollView" type="button">
+                    <strong>Payroll help</strong>
+                    <span>Paystub, direct deposit, tax forms</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="panel-kicker">Roadmap</p>
+                    <h2>Future departments</h2>
+                  </div>
+                </div>
+                <div class="module-list">
+                  <article class="module-row live"><strong>HR</strong><span>Live</span></article>
+                  <article class="module-row"><strong>Admin</strong><span>Planned</span></article>
+                  <article class="module-row"><strong>Operations</strong><span>Planned</span></article>
+                  <article class="module-row"><strong>Marketing</strong><span>Planned</span></article>
+                </div>
+              </div>
+            </div>
+
+            <div class="company-band">
+              <div>
+                <p class="panel-kicker">Recycling for the Future</p>
+                <h2>Internal tools for a depot-first operation</h2>
+                <p>Designed around Markham Metals teams across collection, bin rental, logistics, electronics recycling, and HR support.</p>
+              </div>
+              <a href="https://markhammetal.ca/" target="_blank" rel="noreferrer">Company website</a>
+            </div>
+          </section>
+
+          <section class="view" id="timeOffView">
+            <div class="layout-two">
+              <form class="panel" id="timeOffForm">
+                <div>
+                  <p class="panel-kicker">Employee request</p>
+                  <h2>Submit leave request</h2>
+                </div>
+                <div class="field-row">
+                  <label>
+                    Employee name
+                    <input name="name" required>
+                  </label>
+                  <label>
+                    Depot
+                    <select name="depot" required></select>
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label>
+                    Start date
+                    <input name="startDate" type="date" required>
+                  </label>
+                  <label>
+                    Return to work date
+                    <input name="returnDate" type="date" required>
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label>
+                    Type of leave
+                    <select name="leaveType" required>
+                      <option value="">Select type</option>
+                      <option>Vacation</option>
+                      <option>Personal leave</option>
+                      <option>Sick leave (Illness or Injury)</option>
+                      <option>Bereavement leave</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    Role
+                    <select name="role" required>
+                      <option>Employee</option>
+                      <option>Supervisor/Manager</option>
+                      <option>Driver</option>
+                      <option>Buyer</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Reason or note
+                  <textarea name="reason" rows="5" placeholder="Include half day or hours if applicable."></textarea>
+                </label>
+                <button class="primary-button" type="submit">Submit request</button>
+                <p class="form-message" id="requestMessage"></p>
+              </form>
+
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="panel-kicker">History</p>
+                    <h2>My recent requests</h2>
+                  </div>
+                  <span id="requestCount">0</span>
+                </div>
+                <div class="request-list" id="myRequests"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="onboardingView">
+            <div class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="panel-kicker">New hire flow</p>
+                  <h2>Employee onboarding</h2>
+                </div>
+              </div>
+              <div class="checklist">
+                <label><input type="checkbox"> Employee profile and emergency contact</label>
+                <label><input type="checkbox"> Direct deposit and payroll setup</label>
+                <label><input type="checkbox"> Policy acknowledgement</label>
+                <label><input type="checkbox"> Depot assignment and manager review</label>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="announcementsView">
+            <div class="notice-grid" id="announcementList"></div>
+          </section>
+
+          <section class="view" id="payrollView">
+            <div class="layout-two">
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="panel-kicker">Payroll</p>
+                    <h2>Payroll services</h2>
+                  </div>
+                </div>
+                <div class="service-list">
+                  <article><strong>Paystub question</strong><span>Open a payroll inquiry</span></article>
+                  <article><strong>Direct deposit</strong><span>Submit or update banking info</span></article>
+                  <article><strong>Tax documents</strong><span>T4 and employment forms</span></article>
+                </div>
+              </div>
+              <form class="panel" id="payrollForm">
+                <div>
+                  <p class="panel-kicker">Support ticket</p>
+                  <h2>Ask payroll</h2>
+                </div>
+                <label>
+                  Topic
+                  <select name="topic" required>
+                    <option value="">Select topic</option>
+                    <option>Paystub question</option>
+                    <option>Direct deposit update</option>
+                    <option>Tax document request</option>
+                    <option>Other payroll issue</option>
+                  </select>
+                </label>
+                <label>
+                  Details
+                  <textarea name="details" rows="5" required></textarea>
+                </label>
+                <button class="secondary-button" type="submit">Save inquiry</button>
+                <p class="form-message" id="payrollMessage"></p>
+              </form>
+            </div>
+          </section>
+
+          <section class="view" id="approvalsView">
+            <div class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="panel-kicker">Manager queue</p>
+                  <h2>Approval queue</h2>
+                </div>
+                <span id="approvalCount">0</span>
+              </div>
+              <div class="request-list" id="approvalList"></div>
+            </div>
+          </section>
+
+          <section class="view" id="adminView">
+            <div class="admin-shell">
+              <aside class="admin-directory" aria-label="Admin sections">
+                <div>
+                  <p class="panel-kicker">Admin console</p>
+                  <h2>Backend menu</h2>
+                </div>
+                <button class="admin-menu-item active" type="button" data-admin-section="overview">
+                  <span>Overview</span>
+                  <small>Summary and shortcuts</small>
+                </button>
+                <button class="admin-menu-item" type="button" data-admin-section="access">
+                  <span>Access & permissions</span>
+                  <small>Approve users, roles, passwords</small>
+                </button>
+                <button class="admin-menu-item" type="button" data-admin-section="routing">
+                  <span>Depot routing</span>
+                  <small>Approver emails by depot</small>
+                </button>
+                <button class="admin-menu-item" type="button" data-admin-section="policies">
+                  <span>Company policies</span>
+                  <small>Email notices and acknowledgements</small>
+                </button>
+                <button class="admin-menu-item" type="button" data-admin-section="data">
+                  <span>Data tables</span>
+                  <small>Time off, payroll, onboarding</small>
+                </button>
+              </aside>
+
+              <div class="admin-content">
+                <section class="admin-section active-admin-section" data-admin-panel="overview">
+                  <div class="admin-overview-grid">
+                    <article class="metric-card">
+                      <span>Pending access</span>
+                      <strong id="adminPendingMetric">0</strong>
+                      <p>New accounts waiting for approval.</p>
+                    </article>
+                    <article class="metric-card">
+                      <span>Approved users</span>
+                      <strong id="adminApprovedMetric">0</strong>
+                      <p>Employee, supervisor, and admin accounts.</p>
+                    </article>
+                    <article class="metric-card">
+                      <span>Time off records</span>
+                      <strong id="adminTimeOffMetric">0</strong>
+                      <p>Submitted leave requests in this prototype.</p>
+                    </article>
+                    <article class="metric-card">
+                      <span>Policies</span>
+                      <strong id="adminPolicyMetric">0</strong>
+                      <p>Draft and published company notices.</p>
+                    </article>
+                  </div>
+                  <div class="panel admin-guide-panel">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Where to go</p>
+                        <h2>Admin work areas</h2>
+                      </div>
+                    </div>
+                    <div class="admin-guide-grid">
+                      <article><strong>Access & permissions</strong><p>Approve new accounts, assign supervisor/admin roles, choose admin permissions, and reset passwords.</p></article>
+                      <article><strong>Depot routing</strong><p>Change which approver email receives new time off requests for each depot.</p></article>
+                      <article><strong>Company policies</strong><p>Create policy notices, attach files, send to employees, and track acknowledgements.</p></article>
+                      <article><strong>Data tables</strong><p>Review collected time off and payroll data in a table format for payroll checks.</p></article>
+                    </div>
+                  </div>
+                  <div class="panel admin-guide-panel">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Low-cost integrations</p>
+                        <h2>Google Workspace sync status</h2>
+                      </div>
+                    </div>
+                    <div id="integrationStatusPanel"></div>
+                  </div>
+                </section>
+
+                <section class="admin-section" data-admin-panel="access">
+                  <div class="panel">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Security</p>
+                        <h2>Access requests</h2>
+                      </div>
+                      <span id="pendingUserCount">0</span>
+                    </div>
+                    <div class="request-list" id="pendingUsers"></div>
+                    <div class="admin-subsection">
+                      <div class="panel-heading compact-heading">
+                        <div>
+                          <p class="panel-kicker">Roles</p>
+                          <h2>User permissions</h2>
+                        </div>
+                      </div>
+                      <div class="request-list" id="approvedUsers"></div>
+                    </div>
+                    <div class="admin-subsection">
+                      <div class="panel-heading compact-heading">
+                        <div>
+                          <p class="panel-kicker">Archive</p>
+                          <h2>Terminated accounts</h2>
+                        </div>
+                      </div>
+                      <div id="terminatedUsers"></div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="admin-section" data-admin-panel="routing">
+                  <div class="panel">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Routing</p>
+                        <h2>Depot approvers</h2>
+                      </div>
+                      <span id="approverCount">0</span>
+                    </div>
+                    <div class="approver-list" id="approverList"></div>
+                  </div>
+                </section>
+
+                <section class="admin-section" data-admin-panel="policies" id="adminPoliciesSection"></section>
+
+                <section class="admin-section" data-admin-panel="data">
+                  <div class="panel">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Leave ledger</p>
+                        <h2>Time off requests</h2>
+                      </div>
+                      <span id="adminTimeOffCount">0</span>
+                    </div>
+                    <div id="adminTimeOffLedger"></div>
+                  </div>
+
+                  <div class="panel admin-subsection">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Payroll</p>
+                        <h2>Payroll inquiries</h2>
+                      </div>
+                      <span id="adminPayrollCount">0</span>
+                    </div>
+                    <div id="adminPayrollLedger"></div>
+                  </div>
+
+                  <div class="panel admin-subsection">
+                    <div class="panel-heading">
+                      <div>
+                        <p class="panel-kicker">Onboarding</p>
+                        <h2>Employee records</h2>
+                      </div>
+                    </div>
+                    <div id="adminOnboardingLedger"></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

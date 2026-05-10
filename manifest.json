@@ -1,0 +1,9 @@
+{
+  "name": "Markham Metals OA Portal",
+  "short_name": "MM OA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f7f8",
+  "theme_color": "#ee1c25",
+  "icons": []
+}

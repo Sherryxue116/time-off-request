@@ -1,0 +1,14 @@
+{
+  "name": "markham-metals-hr-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.3",
+    "nodemailer": "^7.0.10"
+  }
+}
